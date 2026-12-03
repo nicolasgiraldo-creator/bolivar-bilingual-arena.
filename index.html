@@ -62,8 +62,9 @@
         <button type="button" class="icon-btn" id="btn-ui-lang" title="Cambiar idioma de interfaz (ES / EN)" aria-label="Cambiar idioma de interfaz">
           <span id="ui-lang-label">ES</span>
         </button>
-        <button type="button" class="icon-btn" id="btn-sound" title="Activar o silenciar sonido" aria-label="Alternar sonido" aria-pressed="true">
-          <span id="sound-icon">🔊</span>
+        <button type="button" class="icon-btn sound-toggle-btn" id="btn-sound" title="Sonido activado (clic para silenciar)" aria-label="Sonido activado" aria-pressed="true">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+          <span class="sound-state-label" id="sound-state-label">ON</span>
         </button>
         <button type="button" class="icon-btn" id="btn-theme" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
           <span id="theme-icon">🌙</span>

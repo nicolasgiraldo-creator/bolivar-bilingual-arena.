@@ -273,6 +273,37 @@ button {
   transform: translateY(-1px);
 }
 
+.sound-toggle-btn {
+  gap: 6px;
+  padding: 0 12px;
+  color: var(--accent-blue);
+  background: var(--accent-blue-soft);
+  border-color: rgba(37, 99, 235, 0.25);
+}
+
+.sound-toggle-btn:hover {
+  background: var(--accent-blue-soft);
+  border-color: var(--accent-blue);
+}
+
+.sound-toggle-btn.is-muted {
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  border-color: var(--border-color);
+}
+
+.sound-toggle-btn.is-muted:hover {
+  color: var(--accent-crimson);
+  background: var(--accent-crimson-soft);
+  border-color: rgba(225, 29, 72, 0.3);
+}
+
+.sound-state-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
 /* Main & Cards */
 .main-content {
   flex: 1;

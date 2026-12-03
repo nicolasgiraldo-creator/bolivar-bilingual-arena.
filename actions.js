@@ -88,7 +88,11 @@
       wrongMsg: "Casi lo logras — revisa la clave:",
       timeoutMsg: "¡Tiempo agotado!",
       masteredBtn: "Dominada ✓",
-      markMasteredBtn: "Marcar dominada"
+      markMasteredBtn: "Marcar dominada",
+      soundOnTitle: "Sonido activado (clic para silenciar)",
+      soundOffTitle: "Sonido silenciado (clic para activar)",
+      soundOnAria: "Desactivar efectos de sonido",
+      soundOffAria: "Activar efectos de sonido"
     },
     en: {
       brandSubtitle: "ES ↔ EN Training Hub",
@@ -162,7 +166,11 @@
       wrongMsg: "Good try — review the takeaway:",
       timeoutMsg: "Time's up!",
       masteredBtn: "Mastered ✓",
-      markMasteredBtn: "Mark mastered"
+      markMasteredBtn: "Mark mastered",
+      soundOnTitle: "Sound enabled (click to mute)",
+      soundOffTitle: "Sound muted (click to unmute)",
+      soundOnAria: "Mute sound effects",
+      soundOffAria: "Unmute sound effects"
     }
   };
 
@@ -606,7 +614,7 @@
       return ctx;
     }
 
-    function playTone(freq, duration, type = "sine", delay = 0, gainVal = 0.08) {
+    function playTone(freq, duration, type = "sine", delay = 0, gainVal = 0.08, endFreq = null) {
       if (!Store.state.sound) return;
       const audioCtx = getContext();
       if (!audioCtx) return;
@@ -617,6 +625,9 @@
 
       osc.type = type;
       osc.frequency.setValueAtTime(freq, startTime);
+      if (endFreq && endFreq > 0) {
+        osc.frequency.exponentialRampToValueAtTime(endFreq, startTime + duration);
+      }
 
       gain.gain.setValueAtTime(0.001, startTime);
       gain.gain.exponentialRampToValueAtTime(gainVal, startTime + 0.015);
@@ -630,20 +641,37 @@
 
     return {
       correct() {
-        playTone(523.25, 0.12, "triangle", 0);
-        playTone(659.25, 0.16, "triangle", 0.09);
+        playTone(523.25, 0.11, "triangle", 0, 0.09);
+        playTone(659.25, 0.12, "triangle", 0.08, 0.09);
+        playTone(783.99, 0.18, "sine", 0.16, 0.08);
       },
       wrong() {
-        playTone(240, 0.16, "sawtooth", 0, 0.05);
-        playTone(190, 0.22, "sawtooth", 0.11, 0.05);
+        playTone(220, 0.15, "sawtooth", 0, 0.055, 196);
+        playTone(174.61, 0.24, "sawtooth", 0.12, 0.055, 138.59);
+      },
+      timeout() {
+        playTone(587.33, 0.09, "square", 0, 0.04);
+        playTone(440, 0.09, "square", 0.12, 0.04);
+        playTone(329.63, 0.28, "sawtooth", 0.24, 0.05, 196);
       },
       victory() {
-        playTone(523.25, 0.12, "triangle", 0);
-        playTone(659.25, 0.12, "triangle", 0.1);
-        playTone(783.99, 0.14, "triangle", 0.2);
-        playTone(1046.5, 0.28, "triangle", 0.31);
+        playTone(523.25, 0.12, "triangle", 0, 0.09);
+        playTone(659.25, 0.12, "triangle", 0.1, 0.09);
+        playTone(783.99, 0.14, "triangle", 0.2, 0.09);
+        playTone(1046.5, 0.34, "triangle", 0.31, 0.1);
+        playTone(783.99, 0.34, "sine", 0.31, 0.05);
+      },
+      toggleOn() {
+        playTone(659.25, 0.09, "sine", 0, 0.06);
+        playTone(880, 0.11, "sine", 0.06, 0.05);
+      },
+      stopSpeech() {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
       },
       speak(text, lang = "en-US", rate = 1.0) {
+        if (!Store.state.sound) return;
         if (!("speechSynthesis" in window) || !text) return;
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
@@ -1324,7 +1352,12 @@
                 b.disabled = true;
                 if (b.dataset.option === ch.correctText) b.classList.add("correct");
               });
+            } else if (ch.type === "forge") {
+              document.getElementById("btn-forge-check").disabled = true;
+              document.getElementById("btn-forge-clear").disabled = true;
+              this.syncForgeDom();
             }
+            AudioEngine.timeout();
             this.finalizeChallenge(false, true);
             document.getElementById("feedback-title").textContent = `${I18N[Store.state.uiLang].timeoutMsg} ${ch.correctText || ""}`;
           }
@@ -1373,6 +1406,11 @@
         Store.state.sound = !Store.state.sound;
         Store.save();
         this.updateControlIcons();
+        if (Store.state.sound) {
+          AudioEngine.toggleOn();
+        } else {
+          AudioEngine.stopSpeech();
+        }
       });
 
       document.getElementById("btn-ui-lang").addEventListener("click", () => {
@@ -1554,8 +1592,14 @@
 
     updateControlIcons() {
       const btn = document.getElementById("btn-sound");
-      document.getElementById("sound-icon").textContent = Store.state.sound ? "🔊" : "🔇";
-      btn.setAttribute("aria-pressed", String(Store.state.sound));
+      const dict = I18N[Store.state.uiLang];
+      const enabled = Boolean(Store.state.sound);
+      document.getElementById("sound-icon").textContent = enabled ? "🔊" : "🔇";
+      document.getElementById("sound-state-label").textContent = enabled ? "ON" : "OFF";
+      btn.classList.toggle("is-muted", !enabled);
+      btn.setAttribute("aria-pressed", String(enabled));
+      btn.setAttribute("aria-label", enabled ? dict.soundOnAria : dict.soundOffAria);
+      btn.setAttribute("title", enabled ? dict.soundOnTitle : dict.soundOffTitle);
     },
 
     updateHeaderStats() {
