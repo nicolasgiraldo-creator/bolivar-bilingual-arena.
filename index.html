@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Bolívar Bilingual Arena — Plataforma educativa interactiva de aprendizaje bilingüe Español-Inglés con retos gamificados, pronunciación y bitácora de repaso." />
+  <title>Bolívar Bilingual Arena | ES ↔ EN Learning Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script defer src="actions.js"></script>
+</head>
+<body>
+  <!-- Decorative subtle Bolivarian tricolor accent strip -->
+  <div class="tricolor-bar" aria-hidden="true">
+    <span class="bar-gold"></span>
+    <span class="bar-blue"></span>
+    <span class="bar-red"></span>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Navigation Header -->
+    <header class="top-header">
+      <div class="brand-wrap">
+        <button type="button" class="brand-btn" id="btn-home" aria-label="Volver al inicio">
+          <span class="brand-emblem" aria-hidden="true">⚡</span>
+          <span class="brand-text">
+            <span class="brand-title">Bolívar Bilingual Arena</span>
+            <span class="brand-subtitle" data-i18n="brandSubtitle">Centro de Entrenamiento ES ↔ EN</span>
+          </span>
+        </button>
+      </div>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button type="button" class="nav-pill active" data-view="lobby" id="nav-lobby">
+          <span aria-hidden="true">🏟️</span>
+          <span data-i18n="navLobby">Arena</span>
+        </button>
+        <button type="button" class="nav-pill" data-view="vault" id="nav-vault">
+          <span aria-hidden="true">🗂️</span>
+          <span data-i18n="navVault">Bitácora</span>
+          <span class="badge-count" id="vault-badge">0</span>
+        </button>
+        <button type="button" class="nav-pill" data-view="leaderboard" id="nav-leaderboard">
+          <span aria-hidden="true">🏆</span>
+          <span data-i18n="navRanks">Clasificación</span>
+        </button>
+      </nav>
+
+      <div class="header-controls">
+        <div class="hud-chip" title="XP acumulados">
+          <span aria-hidden="true">✨</span>
+          <strong id="hud-xp">0</strong>
+          <span class="hud-label">XP</span>
+        </div>
+        <div class="hud-chip" title="Racha actual">
+          <span aria-hidden="true">🔥</span>
+          <strong id="hud-streak">0</strong>
+        </div>
+
+        <button type="button" class="icon-btn" id="btn-ui-lang" title="Cambiar idioma de interfaz (ES / EN)" aria-label="Cambiar idioma de interfaz">
+          <span id="ui-lang-label">ES</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-sound" title="Activar o silenciar sonido" aria-label="Alternar sonido" aria-pressed="true">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-theme" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-content" id="main-content">
+      <!-- ==================== VIEW 1: LOBBY / CONFIGURATION ==================== -->
+      <section id="view-lobby" class="view active" aria-labelledby="lobby-heading">
+        <!-- Hero & Learner Profile Card -->
+        <div class="hero-grid">
+          <article class="card hero-card">
+            <div class="hero-tag" data-i18n="heroTag">Aprendizaje Activo • Español ↔ Inglés</div>
+            <h1 id="lobby-heading" data-i18n="heroTitle">Domina ambos idiomas compitiendo contra tus propios límites</h1>
+            <p class="hero-desc" data-i18n="heroDesc">
+              Entrena vocabulario en contexto, construye oraciones sin errores de sintaxis, detecta falsos cognados y escucha pronunciación nativa en sesiones cortas de alto impacto.
+            </p>
+
+            <div class="direction-selector" role="group" aria-label="Dirección de aprendizaje">
+              <span class="selector-label" data-i18n="directionLabel">Dirección:</span>
+              <button type="button" class="dir-btn active" data-dir="es-en">🇪🇸 ES → 🇺🇸 EN</button>
+              <button type="button" class="dir-btn" data-dir="en-es">🇺🇸 EN → 🇪🇸 ES</button>
+              <button type="button" class="dir-btn" data-dir="mixed" data-i18n="dirMixed">🔄 Mixto</button>
+            </div>
+          </article>
+
+          <aside class="card profile-card" aria-label="Perfil del estudiante">
+            <div class="profile-top">
+              <button type="button" class="avatar-picker" id="btn-avatar" title="Cambiar avatar" aria-label="Cambiar avatar">
+                <span id="player-avatar">🦅</span>
+              </button>
+              <div class="profile-meta">
+                <label for="player-name-input" class="sr-only">Nombre del estudiante</label>
+                <input
+                  type="text"
+                  id="player-name-input"
+                  class="name-input"
+                  maxlength="22"
+                  value="Estudiante Bolívar"
+                  aria-label="Nombre del estudiante"
+                />
+                <div class="rank-line">
+                  <span class="rank-pill" id="player-rank">Aprendiz</span>
+                  <span class="level-text" id="player-level">Nivel 1</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="xp-progress-wrap">
+              <div class="xp-progress-labels">
+                <span data-i18n="nextLevel">Siguiente rango</span>
+                <span id="xp-progress-text">0 / 150 XP</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xp-progressbar">
+                <div class="progress-fill" id="xp-progress-fill"></div>
+              </div>
+            </div>
+
+            <div class="mini-stats">
+              <div class="mini-stat">
+                <span class="mini-stat-val" id="stat-accuracy">0%</span>
+                <span class="mini-stat-lbl" data-i18n="statAccuracy">Precisión</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-val" id="stat-rounds">0</span>
+                <span class="mini-stat-lbl" data-i18n="statSessions">Sesiones</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-val" id="stat-best-streak">0</span>
+                <span class="mini-stat-lbl" data-i18n="statBestStreak">Mejor racha</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Filters: CEFR Level & Topic -->
+        <section class="card filter-bar" aria-label="Filtros de práctica">
+          <div class="filter-group">
+            <span class="filter-title" data-i18n="filterLevel">Nivel CEFR:</span>
+            <div class="chip-row" id="level-chips">
+              <button type="button" class="filter-chip active" data-level="all" data-i18n="levelAll">Todos</button>
+              <button type="button" class="filter-chip" data-level="A1-A2">A1–A2 Básico</button>
+              <button type="button" class="filter-chip" data-level="B1">B1 Intermedio</button>
+              <button type="button" class="filter-chip" data-level="B2">B2 Avanzado</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-title" data-i18n="filterTopic">Eje temático:</span>
+            <div class="chip-row" id="topic-chips">
+              <button type="button" class="filter-chip active" data-topic="all" data-i18n="topicAll">Todos</button>
+              <button type="button" class="filter-chip" data-topic="daily" data-i18n="topicDaily">Vida Cotidiana</button>
+              <button type="button" class="filter-chip" data-topic="culture" data-i18n="topicCulture">Cultura e Historia</button>
+              <button type="button" class="filter-chip" data-topic="stem" data-i18n="topicStem">Ciencia y Tech</button>
+              <button type="button" class="filter-chip" data-topic="academic" data-i18n="topicAcademic">Académico y Falsos Amigos</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4 Arena Game Modes -->
+        <section aria-labelledby="modes-heading">
+          <div class="section-head">
+            <h2 id="modes-heading" data-i18n="chooseMode">Elige tu modalidad de arena</h2>
+            <label class="toggle-inline">
+              <input type="checkbox" id="toggle-timer" checked />
+              <span data-i18n="timedChallenge">Modo contrarreloj (+XP)</span>
+            </label>
+          </div>
+
+          <div class="modes-grid">
+            <article class="card mode-card" data-mode="duel">
+              <div class="mode-icon bg-blue" aria-hidden="true">⚔️</div>
+              <div class="mode-body">
+                <div class="mode-meta">
+                  <span class="mode-tag">6 retos</span>
+                  <span class="mode-skill" data-i18n="skillVocab">Vocabulario y Modismos</span>
+                </div>
+                <h3 data-i18n="modeDuelTitle">Duelo Relámpago</h3>
+                <p data-i18n="modeDuelDesc">Responde traducciones contextuales y expresiones idiomáticas antes de que termine el tiempo.</p>
+              </div>
+              <button type="button" class="btn-primary start-mode-btn" data-mode="duel" data-i18n="startBtn">Entrar a la Arena</button>
+            </article>
+
+            <article class="card mode-card" data-mode="forge">
+              <div class="mode-icon bg-gold" aria-hidden="true">🧱</div>
+              <div class="mode-body">
+                <div class="mode-meta">
+                  <span class="mode-tag">5 retos</span>
+                  <span class="mode-skill" data-i18n="skillSyntax">Sintaxis y Gramática</span>
+                </div>
+                <h3 data-i18n="modeForgeTitle">Forja de Oraciones</h3>
+                <p data-i18n="modeForgeDesc">Ordena bloques de palabras para construir enunciados naturales sin calcos literales.</p>
+              </div>
+              <button type="button" class="btn-primary start-mode-btn" data-mode="forge" data-i18n="startBtn">Entrar a la Arena</button>
+            </article>
+
+            <article class="card mode-card" data-mode="cloze">
+              <div class="mode-icon bg-emerald" aria-hidden="true">🧩</div>
+              <div class="mode-body">
+                <div class="mode-meta">
+                  <span class="mode-tag">5 retos</span>
+                  <span class="mode-skill" data-i18n="skillContext">Contexto y Falsos Cognados</span>
+                </div>
+                <h3 data-i18n="modeClozeTitle">Completa el Contexto</h3>
+                <p data-i18n="modeClozeDesc">Elige la palabra exacta según la intención comunicativa y evita trampas entre español e inglés.</p>
+              </div>
+              <button type="button" class="btn-primary start-mode-btn" data-mode="cloze" data-i18n="startBtn">Entrar a la Arena</button>
+            </article>
+
+            <article class="card mode-card" data-mode="match">
+              <div class="mode-icon bg-crimson" aria-hidden="true">⚡</div>
+              <div class="mode-body">
+                <div class="mode-meta">
+                  <span class="mode-tag">3 tableros</span>
+                  <span class="mode-skill" data-i18n="skillMemory">Agilidad Léxica</span>
+                </div>
+                <h3 data-i18n="modeMatchTitle">Parejas Bilingües</h3>
+                <p data-i18n="modeMatchDesc">Conecta términos equivalentes ES ↔ EN en cadena para multiplicar tu puntaje de combo.</p>
+              </div>
+              <button type="button" class="btn-primary start-mode-btn" data-mode="match" data-i18n="startBtn">Entrar a la Arena</button>
+            </article>
+          </div>
+        </section>
+      </section>
+
+      <!-- ==================== VIEW 2: ACTIVE ARENA SESSION ==================== -->
+      <section id="view-arena" class="view" aria-labelledby="arena-mode-title" hidden>
+        <div class="arena-topbar card">
+          <button type="button" class="btn-ghost" id="btn-exit-arena" data-i18n="exitArena">← Salir</button>
+
+          <div class="arena-progress-info">
+            <div class="arena-mode-label">
+              <span id="arena-mode-badge" class="mode-tag">MODO</span>
+              <h2 id="arena-mode-title">Duelo Relámpago</h2>
+            </div>
+            <div class="arena-step-bar">
+              <div class="progress-track">
+                <div class="progress-fill" id="arena-progress-fill"></div>
+              </div>
+              <span class="step-counter" id="arena-step-counter">1 / 6</span>
+            </div>
+          </div>
+
+          <div class="arena-live-metrics">
+            <div class="metric-pill" id="arena-timer-pill">
+              <span aria-hidden="true">⏱️</span>
+              <strong id="arena-timer">20s</strong>
+            </div>
+            <div class="metric-pill combo-pill">
+              <span aria-hidden="true">🔥</span>
+              <strong id="arena-combo">x1</strong>
+            </div>
+            <div class="metric-pill score-pill">
+              <span aria-hidden="true">⭐</span>
+              <strong id="arena-score">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Challenge Stage -->
+        <div class="card stage-card" id="arena-stage">
+          <!-- Dynamic challenge header -->
+          <div class="stage-meta-row">
+            <span class="cefr-pill" id="challenge-cefr">B1</span>
+            <span class="topic-pill" id="challenge-topic">Cultura</span>
+            <div class="stage-tools">
+              <button type="button" class="tool-btn" id="btn-speak" title="Escuchar pronunciación (Tecla R)">
+                🔊 <span data-i18n="listenBtn">Escuchar</span>
+              </button>
+              <button type="button" class="tool-btn" id="btn-speak-slow" title="Escuchar lento">
+                🐢 0.75x
+              </button>
+              <button type="button" class="tool-btn" id="btn-hint" title="Ver pista pedagógica (Tecla H)">
+                💡 <span data-i18n="hintBtn">Pista</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Prompt Box -->
+          <div class="prompt-box">
+            <p class="prompt-instruction" id="prompt-instruction">Traduce al inglés la siguiente expresión:</p>
+            <h3 class="prompt-main" id="prompt-main">...</h3>
+            <p class="prompt-sub" id="prompt-sub"></p>
+          </div>
+
+          <!-- Hint Banner -->
+          <div class="hint-banner" id="hint-banner" hidden>
+            <strong>💡 Pista:</strong> <span id="hint-text"></span>
+          </div>
+
+          <!-- Interactive Area (Multiple Choice / Cloze) -->
+          <div id="interactive-options" class="options-grid" hidden></div>
+
+          <!-- Interactive Area (Sentence Forge) -->
+          <div id="interactive-forge" class="forge-wrap" hidden>
+            <div class="forge-dropzone" id="forge-answer-zone" aria-label="Zona de respuesta">
+              <span class="forge-placeholder" id="forge-placeholder" data-i18n="forgePlaceholder">Haz clic en las palabras de abajo para construir la oración...</span>
+            </div>
+            <div class="forge-bank" id="forge-word-bank" aria-label="Banco de palabras"></div>
+            <div class="forge-actions">
+              <button type="button" class="btn-ghost" id="btn-forge-clear" data-i18n="clearBtn">Limpiar</button>
+              <button type="button" class="btn-primary" id="btn-forge-check" data-i18n="checkBtn">Comprobar</button>
+            </div>
+          </div>
+
+          <!-- Interactive Area (Pair Match) -->
+          <div id="interactive-match" class="match-wrap" hidden>
+            <div class="match-col" id="match-col-left" aria-label="Columna izquierda"></div>
+            <div class="match-col" id="match-col-right" aria-label="Columna derecha"></div>
+          </div>
+
+          <!-- Pedagogical Feedback Panel -->
+          <div class="feedback-panel" id="feedback-panel" role="status" aria-live="polite" hidden>
+            <div class="feedback-content">
+              <div class="feedback-header">
+                <span class="feedback-icon" id="feedback-icon">✅</span>
+                <strong id="feedback-title">¡Excelente!</strong>
+              </div>
+              <p class="feedback-explanation" id="feedback-explanation"></p>
+            </div>
+            <button type="button" class="btn-primary" id="btn-next-challenge" data-i18n="nextBtn">Continuar →</button>
+          </div>
+        </div>
+
+        <!-- Round Summary Screen -->
+        <div class="card summary-card" id="arena-summary" hidden>
+          <div class="summary-trophy" id="summary-trophy">🏆</div>
+          <h2 id="summary-title">¡Sesión completada!</h2>
+          <p class="summary-subtitle" id="summary-subtitle">Gran desempeño en la Bolívar Bilingual Arena.</p>
+
+          <div class="summary-grid">
+            <div class="summary-stat">
+              <span class="summary-val" id="sum-score">0</span>
+              <span class="summary-lbl">XP Ganados</span>
+            </div>
+            <div class="summary-stat">
+              <span class="summary-val" id="sum-accuracy">0%</span>
+              <span class="summary-lbl">Precisión</span>
+            </div>
+            <div class="summary-stat">
+              <span class="summary-val" id="sum-combo">x1</span>
+              <span class="summary-lbl">Combo Máx.</span>
+            </div>
+            <div class="summary-stat">
+              <span class="summary-val" id="sum-saved">0</span>
+              <span class="summary-lbl">A Bitácora</span>
+            </div>
+          </div>
+
+          <div class="summary-actions">
+            <button type="button" class="btn-primary" id="btn-play-again" data-i18n="playAgain">Jugar otra ronda</button>
+            <button type="button" class="btn-secondary" id="btn-go-vault" data-i18n="reviewMistakes">Repasar Bitácora</button>
+            <button type="button" class="btn-ghost" id="btn-back-lobby" data-i18n="backLobby">Volver al inicio</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: REVIEW VAULT / FLASHCARDS ==================== -->
+      <section id="view-vault" class="view" aria-labelledby="vault-heading" hidden>
+        <div class="section-head">
+          <div>
+            <h2 id="vault-heading" data-i18n="vaultTitle">Bitácora de Repaso Bilingüe</h2>
+            <p class="section-sub" data-i18n="vaultDesc">
+              Aquí se guardan tus errores recientes y tarjetas clave para reforzar la retención a largo plazo.
+            </p>
+          </div>
+          <div class="vault-actions">
+            <button type="button" class="btn-secondary" id="btn-add-starter-cards" data-i18n="loadStarterCards">Cargar tarjetas esenciales</button>
+            <button type="button" class="btn-ghost" id="btn-clear-mastered" data-i18n="clearMastered">Limpiar dominadas</button>
+          </div>
+        </div>
+
+        <div id="vault-empty" class="card empty-state" hidden>
+          <div class="empty-icon">📚</div>
+          <h3 data-i18n="vaultEmptyTitle">Tu bitácora está limpia</h3>
+          <p data-i18n="vaultEmptyDesc">Completa retos en la Arena o carga las tarjetas esenciales para practicar pronunciación y falsos cognados.</p>
+        </div>
+
+        <div id="vault-grid" class="vault-grid"></div>
+      </section>
+
+      <!-- ==================== VIEW 4: LEADERBOARD ==================== -->
+      <section id="view-leaderboard" class="view" aria-labelledby="ranks-heading" hidden>
+        <div class="section-head">
+          <div>
+            <h2 id="ranks-heading" data-i18n="ranksTitle">Tabla de Honor — Bolívar Arena</h2>
+            <p class="section-sub" data-i18n="ranksDesc">Clasificación local comparada con referentes académicos bilingües.</p>
+          </div>
+          <button type="button" class="btn-ghost" id="btn-reset-progress" data-i18n="resetProgress">Reiniciar progreso</button>
+        </div>
+
+        <div class="card leaderboard-card">
+          <table class="rank-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="colLearner">Estudiante</th>
+                <th data-i18n="colRank">Rango</th>
+                <th data-i18n="colAccuracy">Precisión</th>
+                <th>XP</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>
+        <strong>Bolívar Bilingual Arena</strong> · <span data-i18n="footerNote">Diseño educativo modular (HTML5 + CSS3 + ES6) · Pronunciación Web Speech API</span>
+      </p>
+      <p class="shortcuts-hint" data-i18n="shortcutsHint">Atajos en Arena: [1–4] Elegir · [R] Escuchar · [H] Pista · [Enter] Continuar</p>
+    </footer>
+  </div>
+</body>
+</html>
